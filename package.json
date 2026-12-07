@@ -1,0 +1,30 @@
+{
+  "name": "web-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web Lab — cours interactifs de développement web et React (leçons animées pas à pas)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "preview": "npm run build && npm start",
+    "validate": "node scripts/validate.js",
+    "generate": "node scripts/generate.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "sucrase": "^3.35.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "vite": "^5.4.11",
+    "zod": "^3.24.1"
+  }
+}

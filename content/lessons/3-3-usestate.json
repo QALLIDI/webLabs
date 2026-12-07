@@ -1,0 +1,246 @@
+{
+  "id": "3-3-usestate",
+  "module": 3,
+  "number": "3.3",
+  "title": "useState et le cycle de rendu",
+  "durationMin": 15,
+  "intro": "Pourquoi l'écran change quand tu cliques ? Parce que setState demande à React de rappeler ton composant. Suis le trajet.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Clic",
+        "sub": "sur « +1 »",
+        "icon": "cursor",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "set",
+        "label": "setCount(1)",
+        "sub": "demande un rendu",
+        "icon": "clock",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "render",
+        "label": "Counter()",
+        "sub": "appelé à nouveau",
+        "icon": "react",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "diff",
+        "label": "Comparaison",
+        "sub": "ancien vs nouveau",
+        "icon": "list",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "dom",
+        "label": "DOM",
+        "sub": "l'écran",
+        "icon": "monitor",
+        "col": 4,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "user",
+        "to": "set"
+      },
+      {
+        "id": "e2",
+        "from": "set",
+        "to": "render"
+      },
+      {
+        "id": "e3",
+        "from": "render",
+        "to": "diff"
+      },
+      {
+        "id": "e4",
+        "from": "diff",
+        "to": "dom"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Premier rendu",
+        "text": "React appelle Counter une première fois. useState(0) donne count = 0 et le JSX affiche « Compteur : 0 ».",
+        "ms": 0,
+        "active": [
+          "render",
+          "dom"
+        ],
+        "edges": [
+          "e3",
+          "e4"
+        ],
+        "direction": "forward",
+        "code": "function Counter() {\n  const [count, setCount] = useState(0);\n  return <p>Compteur : {count}</p>;\n}"
+      },
+      {
+        "title": "Le clic",
+        "text": "L'utilisateur clique sur +1. Le gestionnaire onClick s'exécute.",
+        "ms": 0,
+        "active": [
+          "user"
+        ],
+        "edges": [],
+        "direction": "forward",
+        "code": "<button onClick={() => setCount(count + 1)}>+1</button>"
+      },
+      {
+        "title": "setCount ne change pas count tout de suite",
+        "text": "setCount(1) enregistre la nouvelle valeur et programme un nouveau rendu. Juste après, count vaut encore 0 dans ce rendu-là.",
+        "ms": 0,
+        "active": [
+          "user",
+          "set"
+        ],
+        "edges": [
+          "e1"
+        ],
+        "direction": "forward",
+        "code": "setCount(count + 1);\nconsole.log(count); // encore 0"
+      },
+      {
+        "title": "React rappelle le composant",
+        "text": "Counter est exécuté à nouveau. Cette fois useState renvoie 1.",
+        "ms": 0,
+        "active": [
+          "set",
+          "render"
+        ],
+        "edges": [
+          "e2"
+        ],
+        "direction": "forward",
+        "code": "// 2e rendu\nconst [count, setCount] = useState(0); // count = 1"
+      },
+      {
+        "title": "React compare",
+        "text": "Le nouveau JSX est comparé à l'ancien : seul le texte du paragraphe a changé.",
+        "ms": 0,
+        "active": [
+          "render",
+          "diff"
+        ],
+        "edges": [
+          "e3"
+        ],
+        "direction": "forward",
+        "code": "<p>Compteur : 0</p>  →  <p>Compteur : 1</p>"
+      },
+      {
+        "title": "Seul ce qui change est mis à jour",
+        "text": "React modifie uniquement ce texte dans le DOM. Le reste de la page ne bouge pas.",
+        "ms": 0,
+        "active": [
+          "diff",
+          "dom"
+        ],
+        "edges": [
+          "e4"
+        ],
+        "direction": "forward"
+      },
+      {
+        "title": "Le piège : modifier sans setState",
+        "text": "count = count + 1 change une variable locale, mais React n'est pas prévenu : pas de nouveau rendu, l'écran reste à 0.",
+        "ms": 0,
+        "active": [
+          "user",
+          "render"
+        ],
+        "edges": [],
+        "direction": "forward",
+        "code": "count = count + 1; // ✗ l'écran ne change pas"
+      }
+    ]
+  },
+  "practice": {
+    "type": "ReactSandbox",
+    "prompt": "Ajoute un bouton −1 (id=\"moins\") qui ne descend jamais sous 0, et un bouton +10 (id=\"plus10\").",
+    "starter": "function App() {\n  const [count, setCount] = useState(0);\n\n  return (\n    <div>\n      <p>Compteur : {count}</p>\n      <button id=\"plus\" onClick={() => setCount(count + 1)}>+1</button>\n      {/* Ajoute ici le bouton -1 (id=\"moins\") et le bouton +10 (id=\"plus10\") */}\n    </div>\n  );\n}\n",
+    "tests": [
+      {
+        "label": "+1, +1 puis −1 affichent 1",
+        "actions": [
+          {
+            "click": "#plus",
+            "times": 2
+          },
+          {
+            "click": "#moins",
+            "times": 1
+          }
+        ],
+        "expect": "Compteur : 1"
+      },
+      {
+        "label": "+10 affiche 10",
+        "actions": [
+          {
+            "click": "#plus10",
+            "times": 1
+          }
+        ],
+        "expect": "Compteur : 10"
+      },
+      {
+        "label": "−1 depuis 0 reste à 0",
+        "actions": [
+          {
+            "click": "#moins",
+            "times": 2
+          }
+        ],
+        "expect": "Compteur : 0",
+        "expectNot": "Compteur : -"
+      }
+    ]
+  },
+  "check": [
+    {
+      "prompt": "Que renvoie useState ?",
+      "options": [
+        "Seulement la valeur",
+        "Une valeur et une fonction pour la modifier",
+        "Une promesse",
+        "Un composant"
+      ],
+      "correctIndex": 1,
+      "explanation": "useState renvoie une paire : [valeur, setValeur]."
+    },
+    {
+      "prompt": "Juste après setCount(count + 1), que vaut count dans le même rendu ?",
+      "options": [
+        "La nouvelle valeur",
+        "L'ancienne valeur",
+        "undefined",
+        "Ça dépend du navigateur"
+      ],
+      "correctIndex": 1,
+      "explanation": "La nouvelle valeur n'existe qu'au rendu suivant."
+    },
+    {
+      "prompt": "Pourquoi count++ ne met-il pas l'écran à jour ?",
+      "options": [
+        "Parce que ++ est interdit en React",
+        "Parce que React n'est pas prévenu du changement",
+        "Parce que count est une chaîne",
+        "Parce qu'il faut recharger la page"
+      ],
+      "correctIndex": 1,
+      "explanation": "Seul l'appel à setCount demande à React de refaire un rendu."
+    }
+  ]
+}

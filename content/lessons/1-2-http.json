@@ -1,0 +1,309 @@
+{
+  "id": "1-2-http",
+  "module": 1,
+  "number": "1.2",
+  "title": "HTTP : méthodes, en-têtes, codes",
+  "durationMin": 10,
+  "intro": "Chaque réponse HTTP porte un code. Le plus utile pour déboguer, c'est de savoir à quel endroit de la chaîne il est né.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "nav",
+        "label": "Navigateur",
+        "sub": "client",
+        "icon": "monitor",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "lb",
+        "label": "Load balancer",
+        "sub": "gateway",
+        "icon": "split",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "auth",
+        "label": "Auth",
+        "sub": "jeton, rôles",
+        "icon": "lock",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "app",
+        "label": "Application",
+        "sub": "routes",
+        "icon": "server",
+        "col": 3,
+        "row": 0
+      },
+      {
+        "id": "db",
+        "label": "Base",
+        "sub": "PostgreSQL",
+        "icon": "database",
+        "col": 4,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "from": "nav",
+        "to": "lb"
+      },
+      {
+        "id": "e2",
+        "from": "lb",
+        "to": "auth"
+      },
+      {
+        "id": "e3",
+        "from": "auth",
+        "to": "app"
+      },
+      {
+        "id": "e4",
+        "from": "app",
+        "to": "db"
+      }
+    ],
+    "steps": [
+      {
+        "title": "200 OK : tout s'est bien passé",
+        "text": "GET lit des données. La requête traverse toutes les couches, la base répond, et l'application renvoie 200 avec la liste.",
+        "ms": 0,
+        "active": [
+          "nav",
+          "lb",
+          "auth",
+          "app",
+          "db"
+        ],
+        "edges": [
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ],
+        "direction": "forward",
+        "code": "GET /api/cours  →  200 OK"
+      },
+      {
+        "title": "201 Created : une ressource créée",
+        "text": "POST envoie des données dans le corps de la requête. Quand l'application a bien créé la note, elle répond 201.",
+        "ms": 0,
+        "active": [
+          "app",
+          "db"
+        ],
+        "edges": [
+          "e1",
+          "e2",
+          "e3",
+          "e4"
+        ],
+        "direction": "forward",
+        "code": "POST /api/notes\nContent-Type: application/json\n\n{ \"texte\": \"Réviser HTTP\" }\n→ 201 Created"
+      },
+      {
+        "title": "401 Unauthorized : qui es-tu ?",
+        "text": "Le jeton est absent ou expiré. La couche Auth arrête la requête : elle n'atteint jamais l'application.",
+        "ms": 0,
+        "active": [
+          "nav",
+          "auth"
+        ],
+        "edges": [
+          "e1",
+          "e2"
+        ],
+        "direction": "forward",
+        "code": "GET /api/notes (sans jeton)  →  401"
+      },
+      {
+        "title": "403 Forbidden : tu n'as pas le droit",
+        "text": "L'élève est connecté, mais seul un professeur peut supprimer un cours. Auth connaît la personne, et refuse quand même.",
+        "ms": 0,
+        "active": [
+          "nav",
+          "auth"
+        ],
+        "edges": [
+          "e1",
+          "e2"
+        ],
+        "direction": "forward",
+        "code": "DELETE /api/cours/7 (rôle élève)  →  403"
+      },
+      {
+        "title": "404 Not Found : ça n'existe pas",
+        "text": "La route est mal écrite ou l'id n'existe pas. C'est l'application qui le constate.",
+        "ms": 0,
+        "active": [
+          "nav",
+          "app"
+        ],
+        "edges": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "direction": "forward",
+        "code": "GET /api/cour/999  →  404"
+      },
+      {
+        "title": "500 Internal Server Error : le serveur a planté",
+        "text": "Une erreur dans le code de l'application. La requête était peut-être correcte : il faut lire les logs du serveur.",
+        "ms": 0,
+        "active": [
+          "app"
+        ],
+        "edges": [
+          "e1",
+          "e2",
+          "e3"
+        ],
+        "direction": "forward",
+        "code": "TypeError: Cannot read properties of null  →  500"
+      },
+      {
+        "title": "504 Gateway Timeout : trop lent",
+        "text": "L'application met trop de temps (requête SQL lente, API externe). Le load balancer abandonne et répond 504 à sa place.",
+        "ms": 0,
+        "active": [
+          "lb",
+          "app",
+          "db"
+        ],
+        "edges": [
+          "e3",
+          "e4"
+        ],
+        "direction": "forward",
+        "code": "Requête SQL de 60 s  →  504"
+      }
+    ]
+  },
+  "practice": {
+    "type": "DataLab",
+    "prompt": "Pour chaque situation, choisis le code HTTP que l'élève va recevoir.",
+    "challenges": [
+      {
+        "goal": "Le jeton de connexion a expiré.",
+        "options": [
+          {
+            "code": "401 Unauthorized"
+          },
+          {
+            "code": "403 Forbidden"
+          },
+          {
+            "code": "404 Not Found"
+          },
+          {
+            "code": "500 Internal Server Error"
+          }
+        ],
+        "correct": 0
+      },
+      {
+        "goal": "Un élève essaie de supprimer un cours (réservé aux profs).",
+        "options": [
+          {
+            "code": "401 Unauthorized"
+          },
+          {
+            "code": "403 Forbidden"
+          },
+          {
+            "code": "400 Bad Request"
+          }
+        ],
+        "correct": 1
+      },
+      {
+        "goal": "Le front appelle /api/cour au lieu de /api/cours.",
+        "options": [
+          {
+            "code": "404 Not Found"
+          },
+          {
+            "code": "301 Moved"
+          },
+          {
+            "code": "502 Bad Gateway"
+          }
+        ],
+        "correct": 0
+      },
+      {
+        "goal": "Une requête SQL prend une minute et le gateway abandonne.",
+        "options": [
+          {
+            "code": "500 Internal Server Error"
+          },
+          {
+            "code": "503 Service Unavailable"
+          },
+          {
+            "code": "504 Gateway Timeout"
+          }
+        ],
+        "correct": 2
+      },
+      {
+        "goal": "Une nouvelle note a bien été enregistrée.",
+        "options": [
+          {
+            "code": "200 OK"
+          },
+          {
+            "code": "201 Created"
+          },
+          {
+            "code": "204 No Content"
+          }
+        ],
+        "correct": 1
+      }
+    ]
+  },
+  "check": [
+    {
+      "prompt": "Quelle méthode HTTP utilise-t-on pour créer une ressource ?",
+      "options": [
+        "GET",
+        "POST",
+        "DELETE",
+        "HEAD"
+      ],
+      "correctIndex": 1,
+      "explanation": "POST envoie de nouvelles données au serveur ; GET ne fait que lire."
+    },
+    {
+      "prompt": "Les codes 5xx indiquent…",
+      "options": [
+        "une erreur du client",
+        "une redirection",
+        "une erreur côté serveur",
+        "un succès"
+      ],
+      "correctIndex": 2,
+      "explanation": "4xx : le client a mal demandé. 5xx : le serveur ou l'infrastructure a échoué."
+    },
+    {
+      "prompt": "Ton appel renvoie 401. Que vérifies-tu en premier ?",
+      "options": [
+        "Les logs SQL",
+        "Le jeton envoyé dans l'en-tête Authorization",
+        "L'orthographe de la route",
+        "La taille de l'image"
+      ],
+      "correctIndex": 1,
+      "explanation": "401 = l'identité manque ou n'est plus valide : regarde si le jeton est bien envoyé et pas expiré."
+    }
+  ]
+}

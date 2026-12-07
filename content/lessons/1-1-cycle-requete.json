@@ -1,0 +1,217 @@
+{
+  "id": "1-1-cycle-requete",
+  "module": 1,
+  "number": "1.1",
+  "title": "Le cycle d'une requête",
+  "durationMin": 12,
+  "intro": "Que se passe-t-il entre le moment où tu tapes une adresse et celui où la page s'affiche ? Avance étape par étape.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "nav",
+        "label": "Navigateur",
+        "sub": "ton ordinateur",
+        "icon": "monitor",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "dns",
+        "label": "DNS",
+        "sub": "l'annuaire du web",
+        "icon": "globe",
+        "col": 0,
+        "row": 1
+      },
+      {
+        "id": "lb",
+        "label": "Load balancer",
+        "sub": "répartit le trafic",
+        "icon": "split",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "app",
+        "label": "Serveur",
+        "sub": "Express (Node.js)",
+        "icon": "server",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "db",
+        "label": "Base de données",
+        "sub": "PostgreSQL",
+        "icon": "database",
+        "col": 3,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e-dns",
+        "from": "nav",
+        "to": "dns"
+      },
+      {
+        "id": "e1",
+        "from": "nav",
+        "to": "lb"
+      },
+      {
+        "id": "e2",
+        "from": "lb",
+        "to": "app"
+      },
+      {
+        "id": "e3",
+        "from": "app",
+        "to": "db"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Tu tapes l'adresse",
+        "text": "Tu écris weblab.ma/cours et tu appuies sur Entrée. Le navigateur doit d'abord trouver où se trouve ce site.",
+        "ms": 0,
+        "active": [
+          "nav"
+        ],
+        "edges": [],
+        "direction": "forward",
+        "code": "https://weblab.ma/cours"
+      },
+      {
+        "title": "Résolution DNS",
+        "text": "Le navigateur demande au DNS l'adresse IP qui correspond au nom weblab.ma. C'est comme chercher un numéro dans un annuaire.",
+        "ms": 20,
+        "active": [
+          "nav",
+          "dns"
+        ],
+        "edges": [
+          "e-dns"
+        ],
+        "direction": "forward",
+        "code": "weblab.ma  →  34.120.54.8"
+      },
+      {
+        "title": "Connexion sécurisée",
+        "text": "Avec l'IP, le navigateur ouvre une connexion TCP puis TLS (le cadenas HTTPS) vers le load balancer. Les échanges seront chiffrés.",
+        "ms": 40,
+        "active": [
+          "nav",
+          "lb"
+        ],
+        "edges": [
+          "e1"
+        ],
+        "direction": "forward"
+      },
+      {
+        "title": "La requête HTTP part",
+        "text": "Le navigateur envoie sa requête. Le load balancer choisit un serveur disponible et la lui transmet.",
+        "ms": 3,
+        "active": [
+          "lb",
+          "app"
+        ],
+        "edges": [
+          "e1",
+          "e2"
+        ],
+        "direction": "forward",
+        "code": "GET /cours HTTP/1.1\nHost: weblab.ma"
+      },
+      {
+        "title": "Le serveur interroge la base",
+        "text": "Le serveur a besoin de la liste des cours. Il envoie une requête SQL à PostgreSQL, qui renvoie les lignes.",
+        "ms": 6,
+        "active": [
+          "app",
+          "db"
+        ],
+        "edges": [
+          "e3"
+        ],
+        "direction": "forward",
+        "code": "SELECT titre, duree FROM cours;"
+      },
+      {
+        "title": "La réponse revient",
+        "text": "Le serveur construit la réponse et la renvoie au navigateur, en repassant par le load balancer.",
+        "ms": 30,
+        "active": [
+          "app",
+          "lb",
+          "nav"
+        ],
+        "edges": [
+          "e2",
+          "e1"
+        ],
+        "direction": "back",
+        "code": "HTTP/1.1 200 OK\nContent-Type: text/html"
+      },
+      {
+        "title": "La page s'affiche",
+        "text": "Le navigateur lit le HTML, charge le CSS et le JavaScript, puis dessine la page. React prend ensuite le relais pour la rendre interactive.",
+        "ms": 50,
+        "active": [
+          "nav"
+        ],
+        "edges": [],
+        "direction": "forward"
+      }
+    ]
+  },
+  "practice": {
+    "type": "OrderPuzzle",
+    "prompt": "Remets les 7 étapes du chargement d'une page dans le bon ordre.",
+    "items": [
+      "Tu tapes l'adresse et tu appuies sur Entrée",
+      "Le DNS donne l'adresse IP du site",
+      "Le navigateur ouvre une connexion TCP/TLS",
+      "La requête HTTP arrive au serveur",
+      "Le serveur interroge la base de données",
+      "La réponse 200 OK revient au navigateur",
+      "Le navigateur dessine la page"
+    ]
+  },
+  "check": [
+    {
+      "prompt": "À quoi sert le DNS ?",
+      "options": [
+        "À chiffrer la connexion",
+        "À traduire un nom de domaine en adresse IP",
+        "À stocker les cours",
+        "À répartir le trafic entre serveurs"
+      ],
+      "correctIndex": 1,
+      "explanation": "Le DNS est l'annuaire du web : il transforme weblab.ma en une adresse IP que le navigateur peut joindre."
+    },
+    {
+      "prompt": "Qui choisit quel serveur traite la requête ?",
+      "options": [
+        "Le navigateur",
+        "Le DNS",
+        "Le load balancer",
+        "La base de données"
+      ],
+      "correctIndex": 2,
+      "explanation": "Le load balancer reçoit toutes les requêtes et les répartit entre les serveurs disponibles."
+    },
+    {
+      "prompt": "Que garantit le « S » de HTTPS ?",
+      "options": [
+        "Que la page est rapide",
+        "Que les échanges sont chiffrés",
+        "Que le serveur est en France",
+        "Que la page est en cache"
+      ],
+      "correctIndex": 1,
+      "explanation": "La connexion TLS chiffre les échanges : personne entre toi et le serveur ne peut les lire."
+    }
+  ]
+}

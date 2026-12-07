@@ -1,0 +1,298 @@
+{
+  "id": "2-1-tableaux",
+  "module": 2,
+  "number": "2.1",
+  "title": "Tableaux et objets",
+  "durationMin": 15,
+  "intro": "map, filter et reduce ne modifient jamais le tableau d'origine : ils en fabriquent un nouveau. C'est exactement ce que React attend de toi.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "src",
+        "label": "Tableau d'origine",
+        "sub": "[3, 8, 1, 12]",
+        "icon": "list",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "fn",
+        "label": "La fonction",
+        "sub": "appelée sur chaque élément",
+        "icon": "code",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "out",
+        "label": "Résultat",
+        "sub": "nouveau tableau ou valeur",
+        "icon": "box",
+        "col": 2,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "in",
+        "from": "src",
+        "to": "fn"
+      },
+      {
+        "id": "res",
+        "from": "fn",
+        "to": "out"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Le point de départ",
+        "text": "Un tableau de nombres. On va lui appliquer trois méthodes différentes.",
+        "ms": 0,
+        "active": [
+          "src"
+        ],
+        "edges": [],
+        "direction": "forward",
+        "code": "const nums = [3, 8, 1, 12];"
+      },
+      {
+        "title": "map : chaque élément passe dans la fonction",
+        "text": "map appelle la fonction une fois par élément : 3, puis 8, puis 1, puis 12.",
+        "ms": 0,
+        "active": [
+          "src",
+          "fn"
+        ],
+        "edges": [
+          "in"
+        ],
+        "direction": "forward",
+        "code": "nums.map(n => n * 2)\n// 3 → 6, 8 → 16, 1 → 2, 12 → 24"
+      },
+      {
+        "title": "map : un nouveau tableau de même longueur",
+        "text": "Chaque résultat va dans un nouveau tableau, dans le même ordre.",
+        "ms": 0,
+        "active": [
+          "fn",
+          "out"
+        ],
+        "edges": [
+          "res"
+        ],
+        "direction": "forward",
+        "code": "[6, 16, 2, 24]"
+      },
+      {
+        "title": "filter : un test par élément",
+        "text": "La fonction répond vrai ou faux. Seuls les éléments « vrais » sont gardés.",
+        "ms": 0,
+        "active": [
+          "src",
+          "fn"
+        ],
+        "edges": [
+          "in"
+        ],
+        "direction": "forward",
+        "code": "nums.filter(n => n > 4)\n// 3 non, 8 oui, 1 non, 12 oui"
+      },
+      {
+        "title": "filter : un tableau plus court",
+        "text": "Le résultat ne contient que 8 et 12. En React, c'est comme ça qu'on supprime un élément d'une liste.",
+        "ms": 0,
+        "active": [
+          "fn",
+          "out"
+        ],
+        "edges": [
+          "res"
+        ],
+        "direction": "forward",
+        "code": "[8, 12]"
+      },
+      {
+        "title": "reduce : tout ramener à une seule valeur",
+        "text": "reduce garde un accumulateur. Ici il additionne : 0 + 3 + 8 + 1 + 12.",
+        "ms": 0,
+        "active": [
+          "src",
+          "fn",
+          "out"
+        ],
+        "edges": [
+          "in",
+          "res"
+        ],
+        "direction": "forward",
+        "code": "nums.reduce((total, n) => total + n, 0)\n// 24"
+      },
+      {
+        "title": "L'original n'a pas bougé",
+        "text": "Après ces trois appels, nums vaut toujours [3, 8, 1, 12]. Ne jamais modifier l'original : React compare l'ancien et le nouveau.",
+        "ms": 0,
+        "active": [
+          "src"
+        ],
+        "edges": [],
+        "direction": "forward",
+        "code": "console.log(nums) // [3, 8, 1, 12]"
+      }
+    ]
+  },
+  "practice": {
+    "type": "DataLab",
+    "prompt": "Voici les notes d'un contrôle. Pour chaque demande, choisis le bon code.",
+    "input": {
+      "label": "const notes =",
+      "values": [
+        12,
+        8,
+        15,
+        9,
+        17
+      ]
+    },
+    "challenges": [
+      {
+        "goal": "Garder seulement les notes de 10 ou plus.",
+        "options": [
+          {
+            "code": "notes.map(n => n >= 10)",
+            "output": [
+              true,
+              false,
+              true,
+              false,
+              true
+            ]
+          },
+          {
+            "code": "notes.filter(n => n >= 10)",
+            "output": [
+              12,
+              15,
+              17
+            ]
+          },
+          {
+            "code": "notes.find(n => n >= 10)",
+            "output": 12
+          }
+        ],
+        "correct": 1
+      },
+      {
+        "goal": "Ajouter un point bonus à chaque note.",
+        "options": [
+          {
+            "code": "notes.map(n => n + 1)",
+            "output": [
+              13,
+              9,
+              16,
+              10,
+              18
+            ]
+          },
+          {
+            "code": "notes.filter(n => n + 1)",
+            "output": [
+              12,
+              8,
+              15,
+              9,
+              17
+            ]
+          },
+          {
+            "code": "notes.reduce((t, n) => t + 1, 0)",
+            "output": 5
+          }
+        ],
+        "correct": 0
+      },
+      {
+        "goal": "Calculer le total des notes.",
+        "options": [
+          {
+            "code": "notes.map((t, n) => t + n)",
+            "output": [
+              12,
+              9,
+              17,
+              12,
+              21
+            ]
+          },
+          {
+            "code": "notes.reduce((total, n) => total + n, 0)",
+            "output": 61
+          },
+          {
+            "code": "notes.length",
+            "output": 5
+          }
+        ],
+        "correct": 1
+      },
+      {
+        "goal": "Trouver la première note au-dessus de 14.",
+        "options": [
+          {
+            "code": "notes.filter(n => n > 14)",
+            "output": [
+              15,
+              17
+            ]
+          },
+          {
+            "code": "notes.find(n => n > 14)",
+            "output": 15
+          },
+          {
+            "code": "notes.includes(14)",
+            "output": false
+          }
+        ],
+        "correct": 1
+      }
+    ]
+  },
+  "check": [
+    {
+      "prompt": "Que renvoie [1, 2, 3].map(n => n * 10) ?",
+      "options": [
+        "60",
+        "[10, 20, 30]",
+        "[1, 2, 3]",
+        "undefined"
+      ],
+      "correctIndex": 1,
+      "explanation": "map renvoie un nouveau tableau de même longueur, chaque élément transformé."
+    },
+    {
+      "prompt": "Quelle méthode utiliser pour retirer un élément d'une liste en état React ?",
+      "options": [
+        "push",
+        "splice",
+        "filter",
+        "pop"
+      ],
+      "correctIndex": 2,
+      "explanation": "filter crée un nouveau tableau sans l'élément, sans modifier l'original."
+    },
+    {
+      "prompt": "Pourquoi écrire [...nums].sort() plutôt que nums.sort() ?",
+      "options": [
+        "C'est plus rapide",
+        "sort modifie le tableau d'origine, on travaille donc sur une copie",
+        "sort ne marche que sur les copies",
+        "Pour trier à l'envers"
+      ],
+      "correctIndex": 1,
+      "explanation": "sort trie en place : la copie avec ... évite de modifier l'original."
+    }
+  ]
+}

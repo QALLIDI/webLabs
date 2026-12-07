@@ -1,0 +1,213 @@
+{
+  "id": "2-2-dom-evenements",
+  "module": 2,
+  "number": "2.2",
+  "title": "Le DOM et les événements",
+  "durationMin": 15,
+  "intro": "Un clic ne touche pas qu'un seul élément : l'événement remonte vers ses parents. Comprendre ce trajet évite beaucoup de bugs.",
+  "diagram": {
+    "nodes": [
+      {
+        "id": "user",
+        "label": "Utilisateur",
+        "sub": "clique",
+        "icon": "cursor",
+        "col": 0,
+        "row": 0
+      },
+      {
+        "id": "btn",
+        "label": "<button>",
+        "sub": "la cible",
+        "icon": "box",
+        "col": 1,
+        "row": 0
+      },
+      {
+        "id": "card",
+        "label": "<div>",
+        "sub": "la carte (parent)",
+        "icon": "box",
+        "col": 2,
+        "row": 0
+      },
+      {
+        "id": "body",
+        "label": "<body>",
+        "sub": "tout en haut",
+        "icon": "box",
+        "col": 3,
+        "row": 0
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "from": "user",
+        "to": "btn"
+      },
+      {
+        "id": "e1",
+        "from": "btn",
+        "to": "card"
+      },
+      {
+        "id": "e2",
+        "from": "card",
+        "to": "body"
+      }
+    ],
+    "steps": [
+      {
+        "title": "Le clic",
+        "text": "L'utilisateur clique sur le bouton « J'aime ». Le navigateur crée un objet événement de type click.",
+        "ms": 0,
+        "active": [
+          "user",
+          "btn"
+        ],
+        "edges": [
+          "e0"
+        ],
+        "direction": "forward",
+        "code": "<div class=\"carte\">\n  <button id=\"like\">J'aime</button>\n</div>"
+      },
+      {
+        "title": "La cible reçoit l'événement",
+        "text": "event.target vaut le bouton. Son écouteur s'exécute en premier.",
+        "ms": 0,
+        "active": [
+          "btn"
+        ],
+        "edges": [],
+        "direction": "forward",
+        "code": "like.addEventListener('click', (event) => {\n  console.log('bouton', event.target.id);\n});"
+      },
+      {
+        "title": "L'événement remonte : le parent",
+        "text": "C'est la propagation (bubbling) : l'écouteur posé sur la carte s'exécute lui aussi.",
+        "ms": 0,
+        "active": [
+          "btn",
+          "card"
+        ],
+        "edges": [
+          "e1"
+        ],
+        "direction": "forward",
+        "code": "carte.addEventListener('click', () => {\n  console.log('carte');\n});"
+      },
+      {
+        "title": "Puis jusqu'en haut",
+        "text": "L'événement continue jusqu'à body et document. Un seul écouteur en haut peut donc gérer tous les boutons : c'est la délégation.",
+        "ms": 0,
+        "active": [
+          "card",
+          "body"
+        ],
+        "edges": [
+          "e2"
+        ],
+        "direction": "forward"
+      },
+      {
+        "title": "Arrêter la remontée",
+        "text": "event.stopPropagation() dans le bouton empêche la carte et body de recevoir le clic.",
+        "ms": 0,
+        "active": [
+          "btn"
+        ],
+        "edges": [],
+        "direction": "forward",
+        "code": "like.addEventListener('click', (event) => {\n  event.stopPropagation();\n});"
+      },
+      {
+        "title": "Empêcher l'action par défaut",
+        "text": "Pour un formulaire ou un lien, event.preventDefault() empêche le navigateur de recharger la page ou de suivre le lien. React utilise la même chose.",
+        "ms": 0,
+        "active": [
+          "btn"
+        ],
+        "edges": [],
+        "direction": "forward",
+        "code": "form.addEventListener('submit', (event) => {\n  event.preventDefault();\n});"
+      }
+    ]
+  },
+  "practice": {
+    "type": "LiveEditor",
+    "prompt": "Le bouton +1 marche déjà. Fais marcher le bouton −1 (id=\"moins\") pour que le compteur descende. Clique dans l'aperçu pour tester, puis vérifie.",
+    "starter": "<p>Compteur : <span id=\"valeur\">0</span></p>\n<button id=\"plus\">+1</button>\n<button id=\"moins\">-1</button>\n\n<script>\n  let compteur = 0;\n  const valeur = document.querySelector('#valeur');\n\n  document.querySelector('#plus').addEventListener('click', () => {\n    compteur = compteur + 1;\n    valeur.textContent = compteur;\n  });\n\n  // À toi : fais descendre le compteur quand on clique sur #moins\n</script>\n",
+    "tests": [
+      {
+        "label": "Trois clics sur +1 affichent 3",
+        "actions": [
+          {
+            "click": "#plus",
+            "times": 3
+          }
+        ],
+        "expect": "Compteur : 3"
+      },
+      {
+        "label": "+1, +1 puis −1 affichent 1",
+        "actions": [
+          {
+            "click": "#plus",
+            "times": 2
+          },
+          {
+            "click": "#moins",
+            "times": 1
+          }
+        ],
+        "expect": "Compteur : 1"
+      },
+      {
+        "label": "Un clic sur −1 au départ affiche -1",
+        "actions": [
+          {
+            "click": "#moins",
+            "times": 1
+          }
+        ],
+        "expect": "Compteur : -1"
+      }
+    ]
+  },
+  "check": [
+    {
+      "prompt": "Que contient event.target dans un écouteur posé sur la carte, quand on clique sur le bouton ?",
+      "options": [
+        "La carte",
+        "Le bouton",
+        "Le body",
+        "Rien"
+      ],
+      "correctIndex": 1,
+      "explanation": "target est toujours l'élément cliqué ; currentTarget est celui qui porte l'écouteur."
+    },
+    {
+      "prompt": "Pourquoi appelle-t-on preventDefault() sur un formulaire ?",
+      "options": [
+        "Pour arrêter la propagation",
+        "Pour empêcher le rechargement de la page",
+        "Pour vider les champs",
+        "Pour envoyer plus vite"
+      ],
+      "correctIndex": 1,
+      "explanation": "Par défaut, un formulaire recharge la page en l'envoyant ; preventDefault garde la main en JavaScript."
+    },
+    {
+      "prompt": "La délégation d'événements consiste à…",
+      "options": [
+        "mettre un écouteur sur chaque bouton",
+        "mettre un seul écouteur sur un parent",
+        "supprimer les écouteurs",
+        "utiliser onclick dans le HTML"
+      ],
+      "correctIndex": 1,
+      "explanation": "Grâce à la remontée, un écouteur sur le parent reçoit les clics de tous ses enfants."
+    }
+  ]
+}

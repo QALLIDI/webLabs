@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "modules": [
+    {
+      "id": "web",
+      "order": 1,
+      "title": "Comment marche le web",
+      "lessons": [
+        {
+          "id": "1-1-cycle-requete",
+          "number": "1.1",
+          "title": "Le cycle d'une requête",
+          "minutes": 12,
+          "summary": "De l'URL tapée à la page affichée"
+        },
+        {
+          "id": "1-2-http",
+          "number": "1.2",
+          "title": "HTTP : méthodes, en-têtes, codes",
+          "minutes": 10,
+          "summary": "GET, POST, et où naît chaque code"
+        },
+        {
+          "id": "1-3-onglet-reseau",
+          "number": "1.3",
+          "title": "Lire l'onglet Réseau",
+          "minutes": 12,
+          "summary": "Trouver la requête lente et l'erreur"
+        }
+      ]
+    },
+    {
+      "id": "javascript",
+      "order": 2,
+      "title": "JavaScript moderne",
+      "lessons": [
+        {
+          "id": "2-1-tableaux",
+          "number": "2.1",
+          "title": "Tableaux et objets",
+          "minutes": 15,
+          "summary": "map, filter, reduce, find"
+        },
+        {
+          "id": "2-2-dom-evenements",
+          "number": "2.2",
+          "title": "Le DOM et les événements",
+          "minutes": 15,
+          "summary": "Clic, propagation, preventDefault"
+        },
+        {
+          "id": "2-3-asynchrone",
+          "number": "2.3",
+          "title": "L'asynchrone : event loop, promesses, async/await",
+          "minutes": 20,
+          "summary": "Dans quel ordre le code s'exécute"
+        },
+        {
+          "id": "2-4-fetch-json",
+          "number": "2.4",
+          "title": "fetch et JSON",
+          "minutes": 20,
+          "summary": "Appeler une API et gérer les erreurs"
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "order": 3,
+      "title": "React : les fondamentaux",
+      "lessons": [
+        {
+          "id": "3-1-dom-vers-react",
+          "number": "3.1",
+          "title": "Du DOM à React",
+          "minutes": 12,
+          "summary": "JSX, éléments, DOM réel"
+        },
+        {
+          "id": "3-2-props",
+          "number": "3.2",
+          "title": "Props et arbre de composants",
+          "minutes": 12,
+          "summary": "Les données descendent"
+        },
+        {
+          "id": "3-3-usestate",
+          "number": "3.3",
+          "title": "useState et le cycle de rendu",
+          "minutes": 15,
+          "summary": "Pourquoi l'écran se redessine"
+        },
+        {
+          "id": "3-4-listes-formulaires",
+          "number": "3.4",
+          "title": "Listes, clés et formulaires contrôlés",
+          "minutes": 18,
+          "summary": "key et inputs contrôlés"
+        },
+        {
+          "id": "3-5-useeffect",
+          "number": "3.5",
+          "title": "useEffect et le nettoyage",
+          "minutes": 18,
+          "summary": "Effets, dépendances, nettoyage"
+        }
+      ]
+    },
+    {
+      "id": "react-app",
+      "order": 4,
+      "title": "React dans une vraie application",
+      "lessons": [
+        {
+          "id": "4-1-charger-donnees",
+          "number": "4.1",
+          "title": "Charger des données",
+          "minutes": 15,
+          "summary": "Chargement, données, erreur"
+        },
+        {
+          "id": "4-2-react-router",
+          "number": "4.2",
+          "title": "Naviguer avec React Router",
+          "minutes": 15,
+          "summary": "Routes et paramètres"
+        },
+        {
+          "id": "4-3-partager-etat",
+          "number": "4.3",
+          "title": "Partager l'état : remonter l'état et Context",
+          "minutes": 15,
+          "summary": "Deux composants, une valeur"
+        },
+        {
+          "id": "4-4-re-rendus",
+          "number": "4.4",
+          "title": "Pourquoi ça re-rend ?",
+          "minutes": 15,
+          "summary": "Rendus inutiles et memo"
+        }
+      ]
+    },
+    {
+      "id": "serveur",
+      "order": 5,
+      "title": "Côté serveur",
+      "lessons": [
+        {
+          "id": "5-1-api-express",
+          "number": "5.1",
+          "title": "Une API avec Express",
+          "minutes": 18,
+          "summary": "Middlewares, routes, réponses"
+        },
+        {
+          "id": "5-2-sql",
+          "number": "5.2",
+          "title": "Base de données et SQL",
+          "minutes": 15,
+          "summary": "SELECT, INSERT, UPDATE, DELETE"
+        },
+        {
+          "id": "5-3-oauth",
+          "number": "5.3",
+          "title": "Connexion : sessions et OAuth 2.0",
+          "minutes": 18,
+          "summary": "Le flux de connexion de Web Lab"
+        }
+      ]
+    },
+    {
+      "id": "projet",
+      "order": 6,
+      "title": "Projet et mise en ligne",
+      "lessons": [
+        {
+          "id": "6-1-git-github",
+          "number": "6.1",
+          "title": "Git et le flux GitHub",
+          "minutes": 15,
+          "summary": "Branche, commit, pull request"
+        },
+        {
+          "id": "6-2-projet-notes",
+          "number": "6.2",
+          "title": "Projet guidé : une app de notes",
+          "minutes": 60,
+          "summary": "React, Express et PostgreSQL"
+        },
+        {
+          "id": "6-3-deployer-railway",
+          "number": "6.3",
+          "title": "Déployer sur Railway",
+          "minutes": 20,
+          "summary": "Du push au domaine public"
+        },
+        {
+          "id": "6-4-quiz-final",
+          "number": "6.4",
+          "title": "Quiz final",
+          "minutes": 15,
+          "summary": "15 questions sur tout le parcours"
+        }
+      ]
+    }
+  ]
+}
